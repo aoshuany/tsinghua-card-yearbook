@@ -35,6 +35,16 @@ class LauncherTest(unittest.TestCase):
         return "\n".join(str(el["text"]) for el in self.app.frame.winfo_children()
                          if "text" in el.keys())
 
+    def assert_phone_notice(self):
+        body = self.labels().replace("\n", "")
+        self.assertIn("手机请用浏览器打开 HTML", body)
+        self.assertIn("别用微信文件预览，否则动画和互动会失效", body)
+        banner = [w for w in self.app.frame.winfo_children()
+                  if isinstance(w, tk.Label) and w["text"] == ui.PHONE_TITLE]
+        self.assertEqual(len(banner), 1)
+        self.assertEqual(banner[0]["bg"], ui.GOLD)
+        self.assertEqual(banner[0]["fg"], ui.NAVY)
+
     def process(self, path):
         self.app.begin(path)
         limit = time.monotonic() + 10
@@ -45,6 +55,7 @@ class LauncherTest(unittest.TestCase):
 
     def test_consent_and_offline_open(self):
         self.assertIn("同意并打开校园卡官网", self.labels())
+        self.assert_phone_notice()
         for phrase in ("打开浏览器", "校园网账号登录", "自动跳转", "EXCEL导出", "手动下载",
                        "右下方「导入 Excel」", "本机离线生成", "不会上传账单",
                        "不收集或保存密码、验证码和登录令牌"):
@@ -67,11 +78,40 @@ class LauncherTest(unittest.TestCase):
         self.assertTrue(self.app.report.is_file())
         self.assertIn("02/21 至 10/25", self.labels())
         self.assertIn("打开保存文件夹", self.labels())
+        self.assert_phone_notice()
+        for phrase in ("上滑看下一页", "下滑回上一页", "顶部", "「保存图片」", "当前页",
+                       "相册", "长按图片保存", "朋友圈", "只传给自己"):
+            self.assertIn(phrase, self.labels())
+            self.assertIn(phrase, ui.GUIDE)
+        for phrase in ("HTML 不加密", "只传给自己", "保存图片", "发朋友圈前"):
+            self.assertIn(phrase, ui.PRIVACY)
         first = self.app.report
         self.app.welcome()
         self.process(source)
         self.assertNotEqual(first, self.app.report)
         self.assertEqual(first.read_bytes(), self.app.report.read_bytes())
+
+    def test_phone_instructions_fit_at_different_scales(self):
+        # Simulate a short laptop display and several Windows DPI settings.
+        # Measure the requested text size even though the test window is hidden.
+        self.app.dest = Path("模拟超长中文保存目录" * 11)
+        report = self.app.dest / "年报.html"
+        for zoom in (.70, .84, 1, 1.25, 1.50, 2):
+            self.app.zoom = zoom
+            for screen in ("welcome", "done"):
+                with self.subTest(zoom=zoom, screen=screen):
+                    if screen == "welcome":
+                        self.app.welcome()
+                    else:
+                        self.app.done((report, 39001, 3107, 7892, "01/01", "12/31"))
+                    self.root.update_idletasks()
+                    self.assert_phone_notice()
+                    for widget in self.app.frame.winfo_children():
+                        if not isinstance(widget, (tk.Label, tk.Button)) or not widget["text"]:
+                            continue
+                        box = widget.place_info()
+                        self.assertLessEqual(widget.winfo_reqwidth(), int(box["width"]), widget["text"])
+                        self.assertLessEqual(widget.winfo_reqheight(), int(box["height"]), widget["text"])
 
     def test_invalid_file_remains_private(self):
         path = self.app.dest / "private-name.xlsx"

@@ -22,9 +22,10 @@ FILES = {
     "campus_card": ("__init__.py", "ui.py", "ledger.py", "render.py", "browser.py", "portal.js"),
     "assets": ("hero.png", "quads.png", "extra.png", "card.ico"),
     "report": ("template.html", "style.css", "core.js", "story.js", "campus.js", "extra.js",
-               "player.js", "sound.js", "tour.js", "tracks.js"),
+               "player.js", "sound.js", "tour.js", "tracks.js", "snapshot.js"),
     "tools": ("collect_notices.py", "release.py", "sync_guide.py"),
-    "tests": ("test_browser.py", "test_report.py", "test_ledger.py", "test_launcher.py"),
+    "tests": ("test_browser.py", "test_report.py", "test_ledger.py", "test_launcher.py",
+              "test_swipe.py", "test_snapshot.py"),
 }
 
 

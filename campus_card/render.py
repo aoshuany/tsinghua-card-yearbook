@@ -12,7 +12,7 @@ from . import YEAR
 from .ledger import LedgerError, parse_ledger
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPTS = ("core", "story", "campus", "tour", "extra", "tracks", "player")
+SCRIPTS = ("core", "story", "campus", "tour", "extra", "tracks", "snapshot", "player")
 FILENAME = f"清华园，开饭啦！我的{YEAR}校园卡年度报告.html"
 
 

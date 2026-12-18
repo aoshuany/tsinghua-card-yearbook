@@ -72,10 +72,11 @@ function setBgm(on){
 function toggleMusic(){musicChoice=true;stopMelody();setBgm(!bgm)}
 function start(i=1){if(!musicChoice)setBgm(true);go(i)}
 function navHtml(){
- return pos===0?`<div class="coverfoot"><span>${storyFirst.d===storyLast.d?storyRange:`2026.${storyDot(storyFirst.d)} <i></i> ${storyDot(storyLast.d)}`}</span><button onclick="go(1)">直接翻阅 ${icon('next')}</button></div>`:
+ return pos===0?`<div class="coverfoot"><span class="storyDates">${storyFirst.d===storyLast.d?storyRange:`2026.${storyDot(storyFirst.d)} <i></i> ${storyDot(storyLast.d)}`}</span><span class="openReminder">手机请用浏览器打开 HTML<small>微信文件预览可能无法播放动画或互动</small></span><button onclick="go(1)"><span class="wideStart">直接翻阅</span><span class="phoneStart">上滑翻页</span>${icon('next')}</button></div>`:
  `<div class="player"><button class="track" onclick="directory()">${shape(sleeves[pos])}<span>${titles[pos]}</span></button>
  <div class="seek"><b>${pad(pos)}</b><div>${titles.slice(1).map((s,i)=>`<button title="${pad(i+1)} ${s}" aria-label="跳到${s}" class="${i+1<pos?'past':i+1===pos?'now':''}" onclick="go(${i+1})"></button>`).join('')}</div>${lastTrack}</div>
- <div class="arrows">${arrow('go(pos-1)',true,'上一页')}<button class="round forward" onclick="go(${pos===lastTrack?0:pos+1})" aria-label="${pos===lastTrack?'回到封面':'下一页'}">${icon(pos===lastTrack?'replay':'next')}</button></div></div>`
+ <div class="arrows">${arrow('go(pos-1)',true,'上一页')}<button class="round forward" onclick="go(${pos===lastTrack?0:pos+1})" aria-label="${pos===lastTrack?'回到封面':'下一页'}">${icon(pos===lastTrack?'replay':'next')}</button></div>
+ <button class="swipeTip ${pos===lastTrack?'goBack':''}" onclick="go(${pos===lastTrack?pos-1:pos+1})">${icon('next')}${pos===lastTrack?'下滑返回':'上滑翻页'}</button></div>`
 }
 function cover(){
  return `<div class="coverart" role="img" aria-label="戴耳机的橘猫在二校门前抱着一碗面，身后是唱片般的落日"></div>

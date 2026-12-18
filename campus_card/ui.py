@@ -19,6 +19,8 @@ SOFT, GOLD, CYAN, ERROR = "#d3cde9", "#ffd36e", "#95e5cc", "#ffae9d"
 TITLE = "清华园，开饭啦！"
 SITE = "https://card.tsinghua.edu.cn/userselftrade"
 EXPORT_HINT = "在交易页点紫色「EXCEL导出」"
+PHONE_TITLE = "手机请用浏览器打开 HTML"
+PHONE_WARNING = "别用微信文件预览，否则动画和互动会失效。"
 PHASES = {
     "login": "请在浏览器中登录", "network": "需要连接校园网", "vpn": "校外访问",
     "query": "正在查询全年交易", "export": "正在尝试导出 Excel",
@@ -41,7 +43,8 @@ PRIVACY = """使用前请确认
 
 • 程序接收到的下载在系统临时目录中读取，结束或取消时清理。强制关机、文件占用等意外可能导致临时文件残留。
 • 如果把 Excel 另存到自选文件夹，请在程序中选择该文件。程序只读取你选中的原件，不扫描下载目录，也不会删除你保存的副本。
-• 报告在所选文件夹中保存，内含时间、地点、金额、余额、充值等敏感明细。HTML 不加密。请选私人、非同步文件夹，不要向他人发送整份 HTML。分享建议用年报中的海报。
+• 报告在所选文件夹中保存，内含时间、地点、金额、余额、充值等敏感明细。HTML 不加密。请选私人、非同步文件夹，完整 HTML 只传给自己。
+• 点「保存图片」会把当前页做成图片。图片也可能含有消费时间、金额或地点。发朋友圈前请先检查，遮住不想公开的内容。
 • 本工具不上传账单或报告，不含统计上报。打开报告会调用系统浏览器，可能留有本地历史记录。删除年报请直接删除相应 HTML 及自己保存的副本。"""
 GUIDE = """1　登录校园卡
 
@@ -64,7 +67,17 @@ GUIDE = """1　登录校园卡
 
 5　离线回看
 
-生成后，程序自动在默认浏览器中打开报告。完成页可打开保存文件夹。以后直接双击 HTML 即可，不需要再登录，也不需要这个程序。"""
+电脑上会自动打开年报。以后双击 HTML 即可离线回看，无需再次登录。
+
+6　手机请用浏览器打开 HTML
+
+别用微信文件预览，否则动画和互动会失效。完整 HTML 含敏感明细，只传给自己。
+在完成页点“打开保存文件夹”，把生成的 HTML 传到自己的手机。先把文件保存到本机，再从手机的文件管理器找到它，选择“打开方式”或“用其他应用打开”，选用支持本地 HTML 的浏览器。
+上滑看下一页，下滑回上一页。长页先滚到边缘，再滑一次翻页。旧版 HTML 需要用新版程序重新导入 Excel 生成。
+
+7　把喜欢的一页发到朋友圈
+
+点年报顶部的「保存图片」，预览当前页。默认的“朋友圈竖图”是 3∶4 竖图，长榜单可选“完整页面”。点“保存 PNG”或长按图片保存。相册里找不到时，请查看浏览器下载记录。也可以在电脑上保存图片后传到手机。发朋友圈前，检查时间、金额和地点，遮住不想公开的信息。"""
 
 
 def open_local(path: Path) -> bool:
@@ -120,7 +133,7 @@ class App:
 
     def text(self,x,y,w,h,words,size=15,color=LIGHT,bold=False,bg=NAVY,anchor="w"):
         return self.place(tk.Label(self.frame,text=words,font=self.font(size,bold),fg=color,bg=bg,
-                             padx=0,pady=0,justify="left",anchor=anchor,wraplength=self.px(w-2)),x,y,w,h)
+                             bd=0,padx=0,pady=0,justify="left",anchor=anchor,wraplength=self.px(w-3)),x,y,w,h)
 
     def button(self,x,y,w,h,words,action,primary=False,small=False):
         bg,fg=(GOLD,NAVY) if primary else (INK,LIGHT)
@@ -145,7 +158,17 @@ class App:
         if self.banner:
             self.place(tk.Label(self.frame,image=self.banner,bg=INK,anchor="se",bd=0,padx=0,pady=0),0,0,310,332)
 
-    def screen(self):
+    def phone_notice(self, compact=False):
+        if compact:
+            self.place(tk.Frame(self.frame,bg=GOLD),22,454,266,117)
+            self.text(36,465,238,35,PHONE_TITLE,18,NAVY,True,GOLD)
+            self.text(36,502,238,56,PHONE_WARNING.replace("，","，\n"),15,NAVY,False,GOLD)
+        else:
+            self.place(tk.Frame(self.frame,bg=GOLD),350,165,516,86)
+            self.text(367,171,482,37,PHONE_TITLE,22,NAVY,True,GOLD)
+            self.text(367,209,482,32,PHONE_WARNING,16,NAVY,True,GOLD)
+
+    def screen(self, phone_tip=False):
         self.hide_hint()
         self.browser_buttons.clear()
         self.stage = None
@@ -153,16 +176,19 @@ class App:
             child.destroy()
         self.place(tk.Frame(self.frame,bg=INK),0,0,310,650)
         self.show_art()
-        self.text(28,356,260,25,"2026    /    校园卡年度报告",15,GOLD,True,INK)
+        self.text(28,354,260,29,"2026    /    校园卡年度报告",15,GOLD,True,INK)
         self.text(26,389,275,54,TITLE,28,LIGHT,True,INK)
-        self.text(28,458,262,62,"一年的饭点、夜宵和热水，\n装进一份可以离线翻看的年报。",15,SOFT,False,INK)
+        if phone_tip:
+            self.phone_notice(compact=True)
+        else:
+            self.text(28,458,262,62,"一年的饭点、夜宵和热水，\n装进一份可以离线翻看的年报。",15,SOFT,False,INK)
         self.text(28,589,264,32,"非官方工具     ·     v"+__version__,13,SOFT,False,INK)
         self.button(350,583,135,35,"操作指南",lambda:self.details("使用指南",GUIDE),small=True)
         self.button(496,583,160,35,"隐私与使用说明",lambda:self.details("隐私与使用说明",PRIVACY),small=True)
         self.button(667,583,199,35,"项目与第三方许可",self.notices,small=True)
 
     def welcome(self):
-        self.screen()
+        self.screen(phone_tip=True)
         self.text(348,24,520,51,"获取 2026 年账单",29,LIGHT,True)
         self.text(350,77,520,32,"年报根据 Excel 账单在本机离线生成，程序不会上传账单。",16,SOFT)
         for x,w,heading,accent in [(350,280,"从官网自动下载",GOLD),(644,222,"自己下载，离线导入",CYAN)]:
@@ -178,16 +204,16 @@ class App:
         self.text(659,239,194,81,
                   "点击右下方「导入 Excel」\n选取文件，全程可离线，\n无需再次登录。",15,LIGHT,False,INK)
         self.text(350,343,518,37,"程序不收集或保存密码、验证码和登录令牌。",15,CYAN,True)
-        self.text(350,392,397,27,"年报保存位置  ·  文件含消费明细，请妥善保管",14,SOFT,True)
-        self.path_label=self.text(350,417,386,47,self.compact(self.dest),14)
+        self.text(350,387,397,28,"年报保存位置  ·  文件含消费明细，请妥善保管",14,SOFT,True)
+        self.path_label=self.text(350,415,386,52,self.compact(self.dest),14)
         self.button(748,408,118,40,"更换位置",self.browse,small=True)
         self.text(350,468,517,36,"继续即表示已阅读并同意《隐私与使用说明》。",14,SOFT)
         self.button(350,512,280,52,"同意并打开校园卡官网",lambda:self.begin(None),True)
         self.button(644,512,222,52,"导入 Excel",self.choose)
 
-    def compact(self,path):
+    def compact(self,path,limit=44):
         s=str(path)
-        return s if len(s)<=54 else s[:14]+"…"+s[-38:]
+        return s if len(s)<=limit else s[:12]+"…"+s[-(limit-13):]
 
     def details(self,title,body):
         win=tk.Toplevel(self.root)
@@ -382,12 +408,14 @@ class App:
         path,n,topups,skipped,first,last=info
         self.report=path
         self.screen()
-        self.text(350,32,515,29,"03      /      已保存到本机",15,CYAN,True)
-        self.text(348,77,520,49,"你的年报做好了",29,LIGHT,True)
-        self.text(350,137,520,67,f"{n} 笔消费，{topups} 笔充值。首末消费日期为 {first} 至 {last}。"+(f"\n另有 {skipped} 条不在统计范围或未识别的记录。" if skipped else ""),15,SOFT)
-        self.text(350,212,516,32,"离线文件",16,GOLD,True)
-        self.text(350,251,516,87,str(path),15,LIGHT)
-        self.text(350,351,515,86,"以后双击这个 HTML 即可回看，不用联网或重新登录。\n请妥善保管文件，分享时建议使用报告内的海报。",15,SOFT)
+        self.text(350,22,515,26,"03      /      已保存到本机",15,CYAN,True)
+        self.text(348,52,520,44,"你的年报做好了",29,LIGHT,True)
+        self.text(350,98,520,58,f"{n} 笔消费，{topups} 笔充值。首末消费日期为 {first} 至 {last}。"+(f"\n另有 {skipped} 条不在统计范围或未识别的记录。" if skipped else ""),15,SOFT)
+        self.phone_notice()
+        self.text(350,259,516,56,"上滑看下一页，下滑回上一页。点顶部「保存图片」，\n把当前页存入相册，也可以长按图片保存。",16,LIGHT)
+        self.text(350,317,516,30,"发朋友圈前先检查图片。HTML 含敏感明细，只传给自己。",15,CYAN,True)
+        self.text(350,359,516,27,"离线文件  ·  电脑上双击即可回看",15,GOLD,True)
+        self.text(350,389,516,56,self.compact(path,62),14,LIGHT)
         self.button(350,454,246,48,"打开年报",lambda:open_local(path),True)
         self.button(609,454,257,48,"打开保存文件夹",lambda:open_local(path.parent))
         self.button(350,516,516,42,"返回首页",self.welcome,small=True)

@@ -6,15 +6,25 @@
 <meta name="theme-color" content="#15143c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>清华园，开饭啦！｜我的 2026 校园卡年度消费报告</title>
-<style>@@style.css@@</style>
+<style id="reportStyle">@@style.css@@</style>
 </head>
 <body class="cover">
+<aside id="openGuide" aria-label="手机查看提示" style="position:fixed;inset:0;z-index:1000;box-sizing:border-box;padding:10vw 8vw;background:#1c1947;color:#fff7e4;font:16px/1.8 sans-serif;overflow:auto">
+  <div style="max-width:480px;margin:5vh auto">
+    <strong style="color:#ffd269;font-size:23px">手机请用浏览器打开 HTML</strong>
+    <p style="margin:16px 0">微信自带的文件预览可能无法播放动画、翻页或保存图片。</p>
+    <p>请先将这份 HTML 保存到手机文件，选择“用其他应用打开”，再选择浏览器。若手机没有提供浏览器选项，可在电脑浏览器打开后保存图片。</p>
+    <p style="margin-top:16px;color:#bce9da">年报含个人明细。只把文件传给自己，分享时请选图片。</p>
+    <button id="continueReading" type="button" hidden>继续查看</button>
+  </div>
+</aside>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.6Q6 2.3 8 3.5L21 11Q22.6 12 21 13L8 20.5Q6 21.7 6 19.4Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h18M3 12h12M3 19h9m9-8v6"/><circle cx="19" cy="18" r="2" fill="currentColor"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6.8h3L8.7 4h6.6L17 6.8h3A2 2 0 0 1 22 9v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2.2Z"/><circle cx="12" cy="13" r="4"/></symbol>
 <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h2C10 6 13 18 18 18h3m-3-3 3 3-3 3M3 18h2c2 0 3-2 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
 <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/></symbol>
@@ -26,13 +36,14 @@
 <canvas id="dust" aria-hidden="true"></canvas>
 <header>
 <button class="brand" onclick="go(0)" aria-label="回到封面"><svg class="icon"><use href="#i-brand"/></svg><span>清华大学校园卡</span><i></i><span>2026 年度消费报告</span></button>
-<nav><button id="audio" onclick="toggleMusic()" title="背景音乐" aria-pressed="false"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><span id="audioText">音乐关</span></button><button onclick="directory()" id="menu"><svg class="icon"><use href="#i-list"/></svg>目录</button></nav>
+<nav><button id="audio" onclick="toggleMusic()" title="背景音乐" aria-pressed="false"><span class="eq"><i></i><i></i><i></i><i></i></span><span id="audioText">音乐关</span></button>
+<button id="capture" onclick="openSnapshot()" aria-label="保存图片"><svg class="icon"><use href="#i-camera"/></svg>保存图片</button>
+<button onclick="directory()" id="menu"><svg class="icon"><use href="#i-list"/></svg>目录</button></nav>
 </header>
 <main id="page"></main>
 <footer id="controls"></footer>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dtop"><h3 id="dialogTitle"></h3><button class="round" aria-label="关闭" onclick="closeDialog()"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="dcontent"></div></dialog>
 <div role="status" id="status"></div><span class="sr" id="live" aria-live="polite"></span>
-<noscript>请使用支持 JavaScript 的浏览器打开这份离线报告。</noscript>
 <script>
 "use strict";
 const EXTRA="@@extra@@";
@@ -40,6 +51,7 @@ const HERO="@@hero@@", QUAD="@@quads@@";
 const {places,raw,recharges:chargeRows}=@@DATA@@;
 @@sound.js@@
 @@report.js@@
+finishOpening();
 </script>
 </body>
 </html>

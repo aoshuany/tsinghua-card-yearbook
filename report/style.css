@@ -629,3 +629,56 @@ button.roofRow:before,.chartPlaces button:before{content:'';position:absolute;ba
 @media(max-width:360px){
  .roofScene .roofRow b{font-size:12px}
 }
+
+/* Reading and sharing on a phone */
+#continueReading{margin-top:22px;border:1px solid;padding:8px 18px;border-radius:32px}
+#continueReading[hidden],.photoPanel [hidden],.coverfoot .phoneStart,.swipeTip{display:none}
+.coverfoot .openReminder{flex-direction:column;align-items:flex-start;color:var(--gold);font-size:14px;letter-spacing:.025em;line-height:1.55;
+ padding:7px 15px;background:#161338cf;border-radius:12px;font-weight:700}
+.openReminder small{color:var(--cream);font-weight:400;font-size:12px}
+.photoPanel{text-align:center}
+.photoPanel p{font-size:13px;color:var(--muted);line-height:1.6;text-align:left;margin-top:12px}
+.photoChoices,.photoActions{display:flex;gap:10px;align-items:center;justify-content:center}
+.photoChoices button,#photoShare{border:1px solid #ffffff60;border-radius:30px;padding:8px 17px;font-size:14px}
+.photoChoices button[aria-pressed=true]{background:var(--cream);color:var(--ink);font-weight:700}
+.photoView{display:grid;place-items:center;background:#191337;border-radius:12px;margin-top:12px}
+#photoPreview{max-height:43vh;max-height:43dvh;max-width:100%;-webkit-touch-callout:default;user-select:auto}
+#photoMessage{color:var(--muted);font-size:13px;margin:8px auto 12px}
+dialog:has(.photoPanel){max-height:94dvh}
+#photoSave{display:inline-flex;align-items:center;text-decoration:none;font-size:15px;min-height:43px;padding:.7em 1.6em}
+#photoShare{min-height:43px}
+@media(max-width:760px),(max-aspect-ratio:10/11),(pointer:coarse){
+ html,body{overscroll-behavior-x:none}
+ #page{touch-action:pan-y pinch-zoom}
+ .arrows,.coverfoot .storyDates,.coverfoot .wideStart{display:none}
+ .swipeTip,.coverfoot .phoneStart{display:inline-flex}
+ .swipeTip{white-space:nowrap;border:1px solid #fff6;padding:9px 12px;border-radius:40px;font-size:12px;color:var(--gold)}
+ .swipeTip .icon,.coverfoot button .icon{transform:rotate(-90deg)}
+ .swipeTip.goBack .icon{transform:rotate(90deg)}
+ .coverfoot .openReminder{font-size:12px;padding:5px 9px;line-height:1.45}
+ .openReminder small{font-size:10px}
+ nav{gap:5px;white-space:nowrap}
+}
+@media(max-width:410px){
+ #capture .icon{display:none}
+ nav button{padding:0 .75em}
+}
+@media(max-width:360px){
+ #menu .icon,.brand .icon{display:none}
+ .brand{grid-template-columns:auto}
+ .coverfoot button{padding:8px;font-size:11px}
+ .coverfoot .openReminder{letter-spacing:0;font-size:11px;padding:4px 6px}
+ .photoChoices button,#photoShare{padding:8px 12px;font-size:13px}
+ #photoSave{padding:.6em 1em}
+}
+@media(max-height:520px) and (min-width:540px){
+ dialog:has(.photoPanel){width:min(94vw,680px)}
+ dialog:has(.photoPanel) .dtop{padding:8px 18px}
+ dialog:has(.photoPanel) #dcontent{padding:10px 18px 14px}
+ .photoPanel{display:grid;grid-template-columns:38% 1fr;gap:6px 14px;align-items:center}
+ .photoPanel .photoView{grid-column:1;grid-row:1 / 5;margin:0}
+ .photoPanel #photoPreview{max-height:65dvh}
+ .photoPanel p,.photoPanel #photoMessage{margin:0}
+ .photoChoices button,#photoShare{font-size:13px;padding:8px 11px}
+ #photoSave{padding:.7em 1em}
+}
